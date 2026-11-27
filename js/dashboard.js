@@ -761,7 +761,7 @@
     charts.push(chart);
   }
 
-  function renderCharts(state) {
+  function renderCharts(state, expenses) {
     charts.forEach(function (chart) {
       chart.destroy();
     });
@@ -805,32 +805,49 @@
     }
   }
 
-  var expenses = loadExpenses();
-  var transactions = expenses
-    .slice()
-    .sort(function (a, b) {
-      return b.date - a.date || b.index - a.index;
-    });
+  var latest = null;
+
+  function refreshDashboard() {
+    var expenses = loadExpenses();
+    var transactions = expenses
+      .slice()
+      .sort(function (a, b) {
+        return b.date - a.date || b.index - a.index;
+      });
+
+    var state = renderStats(expenses);
+    renderTransactions(transactions);
+    renderMonthlySummary(buildMonths(expenses));
+    renderMonthlyTable(buildMonths(expenses));
+    renderCharts(state, expenses);
+
+    latest = {
+      expenses: expenses,
+      transactions: transactions,
+      state: state,
+    };
+  }
 
   renderGreeting();
-  var state = renderStats(expenses);
-  renderTransactions(transactions);
+  refreshDashboard();
+  setupToast();
 
   var showMore = byId("showMoreBtn");
   if (showMore) {
     showMore.addEventListener("click", function () {
-      visibleCount = transactions.length;
-      renderTransactions(transactions);
+      if (!latest) return;
+      visibleCount = latest.transactions.length;
+      renderTransactions(latest.transactions);
       showMore.hidden = true;
     });
   }
 
-  renderMonthlySummary(buildMonths(expenses));
-  renderMonthlyTable(buildMonths(expenses));
-  renderCharts(state);
-  setupToast();
-
   window.addEventListener("themechange", function () {
-    renderCharts(state);
+    if (!latest) return;
+    renderCharts(latest.state, latest.expenses);
+  });
+
+  window.addEventListener("expenses:changed", function () {
+    refreshDashboard();
   });
 })();

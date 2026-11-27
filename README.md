@@ -12,6 +12,7 @@ The repo includes a marketing landing page (`landing.html`) and the app itself, 
 - **Category breakdown** — a donut chart with a visible legend showing amounts and shares, plus a text fallback.
 - **Recent transactions** — newest-first list with category icons and a "Show all" control.
 - **Quick actions** — shortcuts to add an expense, import a statement, and learn how the app works.
+- **Local chatbot assistant** — a floating assistant that answers spending questions, compares months, breaks down categories, and logs expenses from natural language. It reads only the data in this browser and sends nothing anywhere.
 - **Add expenses** — amount presets, category tiles, a sensible default date, and inline validation.
 - **Bank statement import** — drag and drop a PDF; debit transactions are extracted with PDF.js, duplicate lines are skipped, and the result is listed before you return to the dashboard.
 - **Dark mode** — a theme toggle that remembers your preference and applies before first paint.
@@ -67,7 +68,8 @@ Then visit <http://localhost:8000/landing.html> for the landing page or <http://
 3. Add expenses from **Add expense**: enter an amount or use a preset, pick a category, choose a date, and submit. You are returned to the dashboard with a confirmation toast.
 4. Import a bank statement from **Import statement**: drop a PDF and debit transactions are parsed and previewed automatically.
 5. Return to the **Dashboard** to see totals, trends, categories, and recent transactions.
-6. Use the toggle in the header to switch between light and dark mode.
+6. Open the **assistant** from the bottom-right corner and ask things like "How much did I spend this month?", "What's my top category?", or "Compare this month to last month". You can also type "add ₹250 food today" to log an expense without leaving the conversation.
+7. Use the toggle in the header to switch between light and dark mode.
 
 ### Bank statement format
 
@@ -91,6 +93,7 @@ controlMoney/
 ├── signup.html         # Demo signup page
 ├── css/
 │   ├── style.css       # Shared app styles: tokens, layout, components, responsive rules
+│   ├── chatbot.css     # Floating assistant widget styles
 │   └── landing.css     # Landing page tokens, glassmorphism, landing layout
 ├── js/
 │   ├── theme.js        # Applies the saved theme before first paint
@@ -99,6 +102,7 @@ controlMoney/
 │   ├── add-expense.js  # Inline validation and local save
 │   ├── upload.js       # PDF parsing, drag and drop, duplicate detection
 │   ├── auth.js         # Demo login/signup validation and password toggles
+│   ├── chatbot.js      # Local assistant: questions, answers, add-expense flow
 │   └── landing.js      # Landing theme toggle and mobile navigation
 └── design-system/
     └── smartexpense/   # Design tokens and page rules generated with UI/UX Pro Max
@@ -109,7 +113,7 @@ controlMoney/
 
 ## Data Storage
 
-Everything lives in your browser's `localStorage`; nothing is sent anywhere.
+Everything lives in your browser's `localStorage` (and the chat history in `sessionStorage`); nothing is sent anywhere.
 
 | Key | Contents |
 | --- | --- |
@@ -117,6 +121,7 @@ Everything lives in your browser's `localStorage`; nothing is sent anywhere.
 | `theme` | `"light"` or `"dark"` |
 | `user` | Demo signup credentials (see note below) |
 | `isLoggedIn` | `"true"` after a successful login |
+| `smartexpenseChat` | Chat messages for the current tab, in `sessionStorage` |
 
 To reset the app, clear site data for the page in your browser settings.
 
@@ -125,6 +130,7 @@ To reset the app, clear site data for the page in your browser settings.
 - **Demo only authentication.** Credentials are stored in plain text in `localStorage` and are not secure. Do not use this login for anything real.
 - **Data is per-browser.** Expenses do not sync across devices and are lost if you clear site data.
 - **Statement parsing is format-specific.** It expects the `DD-MM-YYYY ... amount(Dr)` pattern described above; scanned/image-only PDFs will not work because there is no OCR.
+- **The assistant is local and rule-based.** It understands common spending questions and add-expense phrases, but it is not a cloud AI model. Unusual phrasing falls back to suggestions.
 - **No edit or delete UI yet.** Expenses can only be added.
 
 ## License
